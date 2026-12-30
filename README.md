@@ -1,9 +1,9 @@
-# 记账本 · v27
+# 记账本 · v28
 
 一个完全离线的安卓记账应用。没有网络请求，没有账号，数据只存在手机本地。
 
 - 包名：`com.dsh.jizhang`
-- 版本：**27.0**（versionCode 27）
+- 版本：**28.0**（versionCode 28）
 - minSdk 24 / targetSdk 34
 - 图标：芒果（绿颊锥尾鹦鹉）的照片
 
@@ -16,7 +16,7 @@ app/res/drawable/ic_launcher.png
 app/src/com/dsh/jizhang/       MainActivity.java、MyChromeClient.java
 build/build.ps1                构建脚本（7 步）
 apk/jizhang-v23.apk            旧版安装包
-apk/jizhang-v27.apk            最新版已签名安装包，约 293 KB
+apk/jizhang-v28.apk            最新版已签名安装包，约 293 KB
 ```
 
 ## 构建
@@ -39,6 +39,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 - 多账本，可新建、切换
 - 存档与回档（手动 / 自动 / 回档三个页签）
 - 按天分组，每天显示小计，支持补记前几天的账
+- 本期记录、分类小计可折叠（状态记住）
+- 本期记录默认只展开今天，其余日期点标题展开
 - 自绘日历（避开系统日期框）
 - 周期起始日可设（生活费 15 号发，就设 15）
 - 深色 / 浅色主题
@@ -54,4 +56,4 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## 备注
 
-这是某段时间里一点点改出来的东西。版本号从 1 爬到 27，中间修过背景层级、滚动链、原生弹窗、恢复存档空白这几个坑。
+这是某段时间里一点点改出来的东西。版本号从 1 爬到 28，中间修过背景层级、滚动链、原生弹窗、恢复存档空白这几个坑。
