@@ -1,9 +1,9 @@
-# 记账本 · v28.1
+# 记账本 · v28.2
 
 一个完全离线的安卓记账应用。没有网络请求，没有账号，数据只存在手机本地。
 
 - 包名：`com.dsh.jizhang`
-- 版本：**28.1**（versionCode 29）
+- 版本：**28.2**（versionCode 30）
 - minSdk 24 / targetSdk 34
 - 图标：芒果（绿颊锥尾鹦鹉）的照片
 
@@ -17,7 +17,8 @@ app/src/com/dsh/jizhang/       MainActivity.java、MyChromeClient.java
 build/build.ps1                构建脚本（7 步）
 apk/jizhang-v23.apk            旧版安装包
 apk/jizhang-v28.apk            上一版
-apk/jizhang-v28.1.apk          最新版已签名安装包，约 293 KB
+apk/jizhang-v28.1.apk          上一版
+apk/jizhang-v28.2.apk          最新版已签名安装包，约 293 KB
 ```
 
 ## 构建
@@ -57,4 +58,4 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 ## 备注
 
-这是某段时间里一点点改出来的东西。版本号从 1 爬到 28.1，中间修过背景层级、滚动链、原生弹窗、恢复存档空白这几个坑。
+这是某段时间里一点点改出来的东西。版本号从 1 爬到 28.2，中间修过背景层级、滚动链、原生弹窗、恢复存档空白这几个坑。
