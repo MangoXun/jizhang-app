@@ -161,6 +161,8 @@
   .bgprev{width:100%;height:96px;border-radius:12px;border:1px solid var(--line);
     background:var(--input) center/cover no-repeat;margin-bottom:10px;display:flex;
     align-items:center;justify-content:center;font-size:12px;color:var(--dim)}
+  .usechk{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:13px;color:var(--dim);cursor:pointer}
+  .usechk input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
 </style>
 </head>
 <body>
@@ -202,6 +204,7 @@
   <input id="amt" type="number" inputmode="decimal" step="0.01" placeholder="多少钱">
   <div class="cats" id="cats"></div>
   <input id="note" type="text" placeholder="备注（可不填）">
+  <label class="usechk" id="useWrap" style="display:none"><input type="checkbox" id="useIn">计入可花</label>
   <div class="datepick"><span>日期</span><div id="dateBtn">今天</div></div>
   <div class="cats" id="bookPick" style="display:none"></div>
   <button id="save">记一笔</button>
@@ -223,6 +226,7 @@
     <div class="field"><label>金额</label><input id="eAmt" type="number" inputmode="decimal" step="0.01"></div>
     <div class="field"><label>分类</label><div class="cats" id="eCats"></div></div>
     <div class="field"><label>备注</label><input id="eNote" type="text" placeholder="可不填"></div>
+    <label class="usechk" id="eUseWrap" style="display:none"><input type="checkbox" id="eUse">计入可花</label>
     <div class="btnrow">
       <button class="btn" id="eCancel">取消</button>
       <button class="btn primary" id="eSave">保存</button>
@@ -579,8 +583,8 @@
     var outSum = 0, inSum = 0, savedSum = 0;
     items.forEach(function(i){
       if (i.type === "in") {
-        if (i.cat === "存款") savedSum += i.amount;
-        else inSum += i.amount;
+        if (i.use) inSum += i.amount;
+        else savedSum += i.amount;
       } else outSum += i.amount;
     });
     var isCur = state.offset === 0;
@@ -589,7 +593,7 @@
     document.getElementById("nextM").style.visibility = isCur ? "hidden" : "visible";
     document.getElementById("entryCard").style.display = isCur ? "block" : "none";
 
-    var avail = cfg.budget;
+    var avail = cfg.budget + inSum;
     var left = avail - outSum;
     var leftEl = document.getElementById("left");
     document.getElementById("leftLabel").textContent = isCur ? "本期还能花" : "这一期花了";
@@ -712,6 +716,7 @@
     var btn = document.getElementById("save");
     btn.textContent = state.type === "in" ? "记收入" : "记一笔";
     btn.classList.toggle("income", state.type === "in");
+    document.getElementById("useWrap").style.display = state.type === "in" ? "flex" : "none";
   }
 
   document.getElementById("types").onclick = function(e){
@@ -850,6 +855,7 @@
       note: document.getElementById("note").value.trim().slice(0, 24),
       ts: pickedTs()
     };
+    if (state.type === "in") item.use = document.getElementById("useIn").checked;
     var target = state.entryBook || curId;
     if (target === curId) {
       data.items.push(item);
@@ -862,6 +868,7 @@
     }
     amtEl.value = "";
     document.getElementById("note").value = "";
+    document.getElementById("useIn").checked = false;
     resetDatePick();
     persist(); render();
     amtEl.focus();
@@ -880,6 +887,8 @@
       state.editCat = it.cat;
       document.getElementById("eAmt").value = it.amount;
       document.getElementById("eNote").value = it.note || "";
+      document.getElementById("eUse").checked = !!it.use;
+      document.getElementById("eUseWrap").style.display = it.type === "in" ? "flex" : "none";
       var list = it.type === "in" ? CATS_IN : CATS_OUT;
       if (list.indexOf(it.cat) < 0) list = list.concat([it.cat]);
       buildCats(document.getElementById("eCats"), list, it.cat, function(c){ state.editCat = c; });
@@ -904,6 +913,7 @@
         i.amount = Math.round(v * 100) / 100;
         i.cat = state.editCat;
         i.note = document.getElementById("eNote").value.trim().slice(0, 24);
+        if (i.type === "in") i.use = document.getElementById("eUse").checked;
       }
     });
     document.getElementById("editMask").classList.remove("on");
