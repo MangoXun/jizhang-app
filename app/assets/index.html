@@ -589,7 +589,7 @@
     document.getElementById("nextM").style.visibility = isCur ? "hidden" : "visible";
     document.getElementById("entryCard").style.display = isCur ? "block" : "none";
 
-    var avail = cfg.budget + inSum;
+    var avail = cfg.budget;
     var left = avail - outSum;
     var leftEl = document.getElementById("left");
     document.getElementById("leftLabel").textContent = isCur ? "本期还能花" : "这一期花了";
