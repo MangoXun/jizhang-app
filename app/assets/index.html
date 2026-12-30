@@ -373,7 +373,7 @@
   var KEY = "jz-v2";
   var BOOKS_KEY = "jz-books", CUR_KEY = "jz-cur", BOOK_PREFIX = "jz-book-";
   var CATS_OUT = ["吃饭","交通","日用品","话费","电费","零食","其他"];
-  var CATS_IN  = ["生活费","红包","兼职","退款","其他"];
+  var CATS_IN  = ["生活费","红包","兼职","存款","退款","其他"];
   var DEF = { allow: 2000, budget: 1200, goal: 800, bg: "", dim: 75, theme: "dark", cycle: 1 };
 
   var books = [];
@@ -480,6 +480,18 @@
     return data.items.filter(function(i){ return i.ts >= from && i.ts < to; })
                      .sort(function(a,b){ return b.ts - a.ts; });
   }
+  function offsetOfItems(items){
+    if (!items || !items.length) return 0;
+    var maxTs = 0;
+    for (var i = 0; i < items.length; i++) { if (items[i].ts > maxTs) maxTs = items[i].ts; }
+    var d = new Date(maxTs), cyc = cycDay();
+    var s = new Date(d.getFullYear(), d.getMonth(), cyc);
+    if (d.getDate() < cyc) s = new Date(d.getFullYear(), d.getMonth() - 1, cyc);
+    var base = periodStart(0);
+    var off = (s.getFullYear() - base.getFullYear()) * 12 + (s.getMonth() - base.getMonth());
+    return off > 0 ? 0 : off;
+  }
+
   function money(n){
     var v = Math.round(n * 100) / 100;
     return "¥" + v.toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -564,8 +576,13 @@
     renderToday();
     var cfg = data.cfg;
     var items = itemsOf(state.offset);
-    var outSum = 0, inSum = 0;
-    items.forEach(function(i){ if (i.type === "in") inSum += i.amount; else outSum += i.amount; });
+    var outSum = 0, inSum = 0, savedSum = 0;
+    items.forEach(function(i){
+      if (i.type === "in") {
+        if (i.cat === "存款") savedSum += i.amount;
+        else inSum += i.amount;
+      } else outSum += i.amount;
+    });
     var isCur = state.offset === 0;
 
     document.getElementById("monthLabel").textContent = periodTitle(state.offset);
@@ -587,10 +604,10 @@
     bar.style.background = left < 0 ? "var(--bad)" : (left < 200 ? "var(--warn)" : "var(--ok)");
 
     document.getElementById("spentLine").textContent =
-      "已花 " + money(outSum) + " · 收入 " + money(inSum) + " · 预算 " + money(cfg.budget);
+      "已花 " + money(outSum) + " · 收入 " + money(inSum + savedSum) + " · 预算 " + money(cfg.budget);
     document.getElementById("dayLine").textContent = isCur ? ("剩 " + daysLeft() + " 天") : "";
 
-    var est = cfg.allow + inSum - outSum;
+    var est = cfg.allow + inSum + savedSum - outSum;
     document.getElementById("saveEst").textContent = money(Math.max(0, est));
     document.getElementById("saveEst").style.color = est >= cfg.goal ? "var(--ok)" : "var(--warn)";
     document.getElementById("saveGoal").textContent = money(cfg.goal);
@@ -670,7 +687,7 @@
                  (cls === "in" ? "+" : "") + money(map[k]) + '</span></div>';
         }).join("");
     }
-    var html = block(byOut, outSum, "支出", "") + block(byIn, inSum, "收入", "in");
+    var html = block(byOut, outSum, "支出", "") + block(byIn, inSum + savedSum, "收入", "in");
     document.getElementById("byCat").innerHTML = html || '<div class="empty">—</div>';
 
     persist();
@@ -1066,7 +1083,7 @@
       if (k === "bg" || k === "dim" || k === "theme") continue;
       data.cfg[k] = c[k];
     }
-    state.offset = 0;
+    state.offset = offsetOfItems(data.items);
     persist(); applyTheme(); applyBg(); render();
     toast("已回到 " + snapStamp(sn.ts) + "，共 " + data.items.length + " 笔。");
   }
