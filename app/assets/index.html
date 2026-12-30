@@ -165,8 +165,6 @@
   .usechk input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
   .headrow{cursor:pointer;user-select:none}
   .arrow{display:inline-block;width:14px;font-size:11px;opacity:.8}
-  .dayhead{cursor:pointer;user-select:none}
-  .daybody.hid{display:none}
 </style>
 </head>
 <body>
@@ -660,22 +658,14 @@
       });
 
       var WK = ["日","一","二","三","四","五","六"];
-      var todayK = todayKey();
-      var hasToday = dayArr.some(function(d){ return (d.t.getFullYear() + "-" + (d.t.getMonth()+1) + "-" + d.t.getDate()) === todayK; });
-      if (!state.dayOpen) state.dayOpen = {};
-      var dayOpen = state.dayOpen;
-      var defK = hasToday ? todayK : (dayArr[0].t.getFullYear() + "-" + (dayArr[0].t.getMonth()+1) + "-" + dayArr[0].t.getDate());
 
       list.innerHTML = dayArr.map(function(d){
         var parts = [];
         if (d.out) parts.push("花 " + money(d.out));
         if (d.in) parts.push("收 " + money(d.in));
 
-        var key = d.t.getFullYear() + "-" + (d.t.getMonth()+1) + "-" + d.t.getDate();
-        var open = (dayOpen[key] === undefined) ? (key === defK) : dayOpen[key];
-
-        var head = '<div class="dayhead" data-day="' + key + '">' +
-          '<span><span class="arrow">' + (open ? "▾" : "▸") + '</span>' + (d.t.getMonth()+1) + '月' + d.t.getDate() + '日 · 周' + WK[d.t.getDay()] + '</span>' +
+        var head = '<div class="dayhead">' +
+          '<span>' + (d.t.getMonth()+1) + '月' + d.t.getDate() + '日 · 周' + WK[d.t.getDay()] + '</span>' +
           '<span class="dsum">' + parts.join(" · ") + '</span></div>';
 
         var rows = d.items.map(function(i){
@@ -690,7 +680,7 @@
             '<span class="op" data-del="' + i.id + '">删</span></div></div>';
         }).join("");
 
-        return head + '<div class="daybody' + (open ? "" : " hid") + '">' + rows + '</div>';
+        return head + rows;
       }).join("");
     }
     document.getElementById("cnt").textContent = items.length + " 笔";
@@ -749,11 +739,6 @@
   };
 
   var calState = { y: 0, m: 0, sel: "" };
-
-  function todayKey(){
-    var d = new Date();
-    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-  }
 
   function todayStr(){
     var d = new Date();
@@ -904,16 +889,6 @@
   document.getElementById("nextM").onclick = function(){ if (state.offset < 0) { state.offset++; render(); } };
 
   document.getElementById("list").onclick = function(e){
-    var dh = e.target.closest("[data-day]");
-    if (dh) {
-      var k = dh.dataset.day;
-      var body = dh.nextElementSibling;
-      var isOpen = body && !body.classList.contains("hid");
-      state.dayOpen = state.dayOpen || {};
-      state.dayOpen[k] = !isOpen;
-      render();
-      return;
-    }
     var ed = e.target.closest("[data-edit]");
     var de = e.target.closest("[data-del]");
     if (ed) {
